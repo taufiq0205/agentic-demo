@@ -53,7 +53,7 @@ Work one phase at a time. Each phase has an exit command in the design document 
 | :--- | :--- | :--- | :--- |
 | A | Project scaffold | Done | `npm run lint && npm run typecheck && npm run build` |
 | B | Database: migrations, seed, pgTAP tests | Done | `npx supabase start && npm run db:test` |
-| C | Shared code: types, proxy, time, CSV, errors | Pending | `npm run db:types`, then `npm run typecheck && npm test` |
+| C | Shared code: types, proxy, time, CSV, errors | Done | `npm run db:types`, then `npm run typecheck && npm test` |
 | D | Pages and components | Pending | `npm run build`, plus the manual checklist in the design document |
 | E | Integration test (last-seat concurrency) | Pending | `npm run test:integration`, 20 runs in a row |
 
