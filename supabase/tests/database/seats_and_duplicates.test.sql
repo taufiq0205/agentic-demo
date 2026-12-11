@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(33);
 
 -- Fixtures. org is approved, rev is revoked. s1 to s3 are students.
 select tests.create_user('seat-org@student.com', 'aaaaaaaa-0000-0000-0000-000000000001');
@@ -138,6 +138,14 @@ update public.events set status = 'cancelled', cancelled_reason = 'Rain', cancel
 select tests.authenticate_as('aaaaaaaa-0000-0000-0000-000000000011');
 select lives_ok($$select public.cancel_registration('eeeeeeee-0000-0000-0000-000000000006')$$,
   'cancel works on a cancelled event');
+select is((select status::text from public.registrations
+           where event_id = 'eeeeeeee-0000-0000-0000-000000000006' and student_id = 'aaaaaaaa-0000-0000-0000-000000000011'),
+  'cancelled', 'the registration is cancelled');
+select lives_ok($$select public.cancel_registration('eeeeeeee-0000-0000-0000-000000000006')$$,
+  'cancel on an already cancelled registration succeeds');
+select is((select count(*)::int from public.registrations
+           where event_id = 'eeeeeeee-0000-0000-0000-000000000006' and status = 'cancelled'),
+  1, 'cancel on an already cancelled registration changes nothing');
 
 select tests.clear_auth();
 select * from finish();

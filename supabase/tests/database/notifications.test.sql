@@ -207,18 +207,19 @@ select is((select message from public.notifications
            where event_id = 'eeeeeeee-0000-0000-0000-0000000000e8' and type = 'event_changed' and user_id = 'cccccccc-0000-0000-0000-000000000011'),
   'E8 Final now starts 02 Jan 2099, 09:30 at New Hall', 'the notification shows the latest details');
 
--- A change to description or capacity alone sends nothing.
+-- A change to description or capacity alone sends nothing. Read the old ones first,
+-- so a wrongly sent notification would show up as a new unread row.
+update public.notifications set read_at = now()
+  where event_id = 'eeeeeeee-0000-0000-0000-0000000000e8' and type = 'event_changed';
 select tests.authenticate_as('cccccccc-0000-0000-0000-000000000001');
 select lives_ok($$select public.update_event('eeeeeeee-0000-0000-0000-0000000000e8', 'E8 Final', 'More detail', 'New Hall', '2099-01-02 01:30:00+00', 6)$$,
   'a description and capacity change is accepted');
 select tests.clear_auth();
-select is((select message from public.notifications
-           where event_id = 'eeeeeeee-0000-0000-0000-0000000000e8' and type = 'event_changed' and user_id = 'cccccccc-0000-0000-0000-000000000011'),
-  'E8 Final now starts 02 Jan 2099, 09:30 at New Hall', 'a description and capacity change leaves the notification alone');
+select is((select count(*)::int from public.notifications
+           where event_id = 'eeeeeeee-0000-0000-0000-0000000000e8' and type = 'event_changed' and read_at is null),
+  0, 'a description and capacity change sends no event_changed notification');
 
--- After the student reads it, the next change makes a new unread notification.
-update public.notifications set read_at = now()
-  where event_id = 'eeeeeeee-0000-0000-0000-0000000000e8' and type = 'event_changed';
+-- The notifications are already read, so the next change makes a new unread one.
 select tests.authenticate_as('cccccccc-0000-0000-0000-000000000001');
 select lives_ok($$select public.update_event('eeeeeeee-0000-0000-0000-0000000000e8', 'E8 Final', 'More detail', 'Main Hall', '2099-01-02 01:30:00+00', 6)$$,
   'a change after reading is accepted');

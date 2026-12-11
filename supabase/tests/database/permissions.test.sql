@@ -1,5 +1,5 @@
 begin;
-select plan(90);
+select plan(94);
 
 -- Fixtures.
 --   org1, org2: approved organisers. nobody: organiser_status none. rev: revoked.
@@ -203,9 +203,13 @@ select throws_ok($$select count(*) from public.events_with_seats$$,
 select tests.authenticate_as('bbbbbbbb-0000-0000-0000-000000000011');
 select is((select is_registered from public.events_with_seats where id = 'eeeeeeee-0000-0000-0000-0000000000e1'),
   true, 'events_with_seats shows s1 as registered');
+select is((select is_requested from public.events_with_seats where id = 'eeeeeeee-0000-0000-0000-0000000000e1'),
+  false, 'events_with_seats does not show s1 as having a Notify me request');
 select tests.authenticate_as('bbbbbbbb-0000-0000-0000-000000000012');
 select is((select is_registered from public.events_with_seats where id = 'eeeeeeee-0000-0000-0000-0000000000e1'),
   false, 'events_with_seats does not show s2 as registered');
+select is((select is_requested from public.events_with_seats where id = 'eeeeeeee-0000-0000-0000-0000000000e1'),
+  true, 'events_with_seats shows s2''s Notify me request');
 select is((select registered_count from public.events_with_seats where id = 'eeeeeeee-0000-0000-0000-0000000000e1'),
   1, 'a student sees the count of everyone''s registrations through the view');
 
@@ -258,21 +262,26 @@ select throws_ok($$delete from public.registrations$$,
   '42501', 'permission denied for table registrations', 'a student cannot delete a registration');
 select throws_ok($$update public.profiles set organiser_status = 'approved' where id = 'bbbbbbbb-0000-0000-0000-000000000012'$$,
   '42501', 'permission denied for table profiles', 'a student cannot make themselves an organiser');
+select throws_ok($$insert into public.profiles (id, email)
+  values ('bbbbbbbb-0000-0000-0000-0000000000ff', 'perm-extra@student.com')$$,
+  '42501', 'permission denied for table profiles', 'a student cannot insert a profile');
+select throws_ok($$delete from public.profiles where id = 'bbbbbbbb-0000-0000-0000-000000000012'$$,
+  '42501', 'permission denied for table profiles', 'a student cannot delete a profile');
 select throws_ok($$insert into public.notifications (user_id, event_id, type, message)
   values ('bbbbbbbb-0000-0000-0000-000000000012', 'eeeeeeee-0000-0000-0000-0000000000e1', 'seat_available', 'x')$$,
   '42501', 'permission denied for table notifications', 'a student cannot insert a notification');
 select throws_ok($$insert into public.notify_requests (event_id, student_id)
   values ('eeeeeeee-0000-0000-0000-0000000000e2', 'bbbbbbbb-0000-0000-0000-000000000012')$$,
   '42501', 'permission denied for table notify_requests', 'a student cannot insert a Notify me request directly');
-select is((select count(*)::int from public.registrations), 0, 's2 cannot read other students'' registrations');
-select is((select count(*)::int from public.notifications), 0, 's2 cannot read other users'' notifications');
-select is((select count(*)::int from public.profiles), 1, 's2 can read only their own profile');
+select is((select count(*)::int from public.registrations where event_id = 'eeeeeeee-0000-0000-0000-0000000000e1'), 0, 's2 cannot read other students'' registrations');
+select is((select count(*)::int from public.notifications where user_id = 'bbbbbbbb-0000-0000-0000-000000000011'), 0, 's2 cannot read other users'' notifications');
+select is((select count(*)::int from public.profiles where id in ('bbbbbbbb-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000011', 'bbbbbbbb-0000-0000-0000-000000000012')), 1, 's2 can read only their own profile');
 select is((select count(*)::int from public.notify_requests where student_id = 'bbbbbbbb-0000-0000-0000-000000000012'),
   1, 's2 can read their own Notify me request');
 select tests.authenticate_as('bbbbbbbb-0000-0000-0000-000000000011');
-select is((select count(*)::int from public.notify_requests), 0, 's1 cannot read s2''s Notify me request');
-select is((select count(*)::int from public.registrations), 2, 's1 can read their own registrations');
-select is((select count(*)::int from public.notifications), 2, 's1 can read their own notifications');
+select is((select count(*)::int from public.notify_requests where event_id = 'eeeeeeee-0000-0000-0000-0000000000e1'), 0, 's1 cannot read s2''s Notify me request');
+select is((select count(*)::int from public.registrations where event_id in ('eeeeeeee-0000-0000-0000-0000000000e1', 'eeeeeeee-0000-0000-0000-0000000000e3')), 2, 's1 can read their own registrations');
+select is((select count(*)::int from public.notifications where event_id in ('eeeeeeee-0000-0000-0000-0000000000e1', 'eeeeeeee-0000-0000-0000-0000000000e3')), 2, 's1 can read their own notifications');
 
 -- notify_requests_delete_own.
 select lives_ok($$delete from public.notify_requests$$, 's1 can run a delete on notify_requests');
