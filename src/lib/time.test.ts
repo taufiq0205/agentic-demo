@@ -18,6 +18,7 @@ describe("klToUtc", () => {
     expect(() => klToUtc("")).toThrow(RangeError);
     expect(() => klToUtc("2026-12-12")).toThrow(RangeError);
     expect(() => klToUtc("2026-13-40T25:99")).toThrow(RangeError);
+    expect(() => klToUtc("2026-02-30T09:30")).toThrow(RangeError);
   });
 });
 

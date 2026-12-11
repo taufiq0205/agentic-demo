@@ -14,7 +14,10 @@ export function klToUtc(local: string): string {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?$/.test(local)) {
     throw new RangeError(`Invalid local time: ${local}`);
   }
-  return new Date(parseIso(`${local}+08:00`)).toISOString();
+  const utc = new Date(parseIso(`${local}+08:00`)).toISOString();
+  // Date.parse rolls impossible dates over (30 Feb becomes 2 Mar), so check the round trip.
+  if (utcToKlInput(utc) !== local.slice(0, 16)) throw new RangeError(`Invalid local time: ${local}`);
+  return utc;
 }
 
 /** ISO UTC string to a `datetime-local` value in Kuala Lumpur time. */
