@@ -1,0 +1,33 @@
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment files (keep the example)
+.env
+.env*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Supabase local state
+supabase/.branches/
+supabase/.temp/
+
+# Vercel
+.vercel/
+
+# Local agent tooling (installed skills and plugins)
+.kiro/
