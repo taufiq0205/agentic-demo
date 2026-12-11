@@ -149,7 +149,7 @@ Default branch: `main`. It is protected by convention: never commit or push to i
 | `npm run dev` | Start the Next.js dev server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen && tsc --noEmit` |
 | `npm test` | Unit tests (no services needed) |
 | `npm run test:integration` | Integration test (needs `npx supabase start`) |
 | `npm run db:test` | pgTAP database tests (needs `npx supabase start`) |
