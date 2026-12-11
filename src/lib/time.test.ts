@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCountdown, formatKl, klToUtc, utcToKlInput } from "./time";
+import { formatCountdown, formatKl, hasStarted, klToUtc, utcToKlInput } from "./time";
 
 describe("klToUtc", () => {
   it("subtracts eight hours", () => {
@@ -69,5 +69,15 @@ describe("formatCountdown", () => {
 
   it("shows Started after the start time", () => {
     expect(formatCountdown(start, startMs + 60_000)).toBe("Started");
+  });
+});
+
+describe("hasStarted", () => {
+  const start = "2026-12-12T01:30:00.000Z";
+  const startMs = Date.parse(start);
+
+  it("is false before and true from the start time", () => {
+    expect(hasStarted(start, startMs - 1)).toBe(false);
+    expect(hasStarted(start, startMs)).toBe(true);
   });
 });

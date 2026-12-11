@@ -45,3 +45,8 @@ export function formatCountdown(startsAtIso: string, nowMs: number = Date.now())
   const minutes = totalMinutes % 60;
   return `${days}d ${hours}h ${minutes}m`;
 }
+
+/** True from the start time on. Kept here so pages avoid calling Date.now during render. */
+export function hasStarted(startsAtIso: string, nowMs: number = Date.now()): boolean {
+  return parseIso(startsAtIso) <= nowMs;
+}
