@@ -2,6 +2,8 @@
 
 Students browse events, register, and cancel. Admin-approved organisers manage their own events. Built with Supabase (Auth, Postgres, row-level security) and Next.js on Vercel. The full spec is `docs/designs/student-event-registration.md`.
 
+Live: https://agentic-demo-bay.vercel.app
+
 ## Local setup
 
 1. `npx supabase start` (needs Docker)
@@ -28,16 +30,19 @@ select public.reassign_event(
 
 ## Email
 
-Supabase's built-in sender has a low hourly limit. Before launch, in the dashboard:
+Supabase's built-in sender allows 2 emails an hour. Production uses custom SMTP (Gmail with an app password), which raises the limit to 30 an hour. In the dashboard:
 
-1. Configure a custom SMTP provider (still to be chosen), then raise the `email_sent` rate limit. It is a hosted setting that applies only with custom SMTP.
-2. Paste `supabase/templates/confirmation.html` and `supabase/templates/magic_link.html` into the "Confirm signup" and "Magic Link" templates. Both must contain `{{ .Token }}`.
-3. Enable the "Before user created" Auth Hook with `public.hook_restrict_email_domain`.
+1. Authentication, SMTP Settings: enable custom SMTP and fill in every field. The password is the provider's (for Gmail, an app password), not the database password.
+2. Authentication, Emails, Templates: paste `supabase/templates/confirmation.html` into "Confirm sign up" and `supabase/templates/magic_link.html` into "Magic link". Both must contain `{{ .Token }}`, or students get a link instead of a code.
+3. Authentication, Sign In / Providers, Email: set Email OTP Length to `6`. The login form accepts 6 digits only.
+4. Enable the "Before user created" Auth Hook with `public.hook_restrict_email_domain`. It allows `<name>@student.com` (no `+`) and the project owner's `mtaufiq456@gmail.com`.
 
 ## Production
 
-1. `npx supabase link` then `npx supabase db push`
+1. `npx supabase link` then `npx supabase db push`. Merge the migration's PR first.
 2. In Vercel set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, and `CRON_SECRET` (a random string; Vercel sends it as `Authorization: Bearer <CRON_SECRET>` to the cron path).
+3. Authentication, URL Configuration: set Site URL to the production URL.
+4. `vercel deploy --prod`, or push to `main` (the Vercel project is connected to the GitHub repo).
 
 ## Keep-alive
 
