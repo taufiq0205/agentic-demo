@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatCountdown } from "@/lib/time";
+import { formatCountdown, hasStarted } from "@/lib/time";
+import Icon from "@/components/Icon";
 
 // Display only. The database functions enforce the start cutoff.
 export default function Countdown({ startsAt }: { startsAt: string }) {
@@ -17,5 +18,12 @@ export default function Countdown({ startsAt }: { startsAt: string }) {
     };
   }, []);
 
-  return <span>{now === null ? "" : formatCountdown(startsAt, now)}</span>;
+  // Same height as the badge, so the first tick does not shift the layout.
+  if (now === null) return <span className="skeleton inline-block h-5 w-28 align-middle" />;
+  return (
+    <span className="badge badge-accent">
+      <Icon name="clock" className="size-3.5" />
+      {hasStarted(startsAt, now) ? "Started" : `Starts in ${formatCountdown(startsAt, now)}`}
+    </span>
+  );
 }
