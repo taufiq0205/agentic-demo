@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/errors";
+import Icon from "@/components/Icon";
 
 export default function NotifyMeButton({
   eventId,
@@ -37,17 +38,25 @@ export default function NotifyMeButton({
   }
 
   return (
-    <div>
-      {isRequested && <span className="mr-2 text-sm">Notifying you</span>}
-      <button
-        onClick={onClick}
-        disabled={pending}
-        className="rounded border px-3 py-1 disabled:opacity-50"
-      >
-        {isRequested ? "Remove" : "Notify me"}
-      </button>
+    <div className="space-y-2">
+      {isRequested ? (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed py-1.5 pr-1.5 pl-3">
+          <span className="flex items-center gap-2 text-sm font-medium text-accent">
+            <Icon name="bell" />
+            Notifying you
+          </span>
+          <button onClick={onClick} disabled={pending} className="btn btn-ghost btn-sm">
+            Remove
+          </button>
+        </div>
+      ) : (
+        <button onClick={onClick} disabled={pending} className="btn btn-secondary w-full">
+          <Icon name="bell" />
+          Notify me
+        </button>
+      )}
       {error && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}

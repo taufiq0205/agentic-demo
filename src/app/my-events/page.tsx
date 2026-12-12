@@ -37,7 +37,7 @@ async function MyEvents() {
           <h2 className="text-xl font-semibold">Past</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {past.map((e) => (
-              <EventCard key={e.id} event={e} showActions={false} />
+              <EventCard key={e.id} event={e} />
             ))}
           </div>
         </section>

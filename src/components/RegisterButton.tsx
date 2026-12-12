@@ -28,17 +28,18 @@ export default function RegisterButton({
     else router.refresh();
   }
 
+  const label = isRegistered ? "Cancel registration" : "Register";
   return (
-    <div>
+    <div className="space-y-2">
       <button
         onClick={onClick}
         disabled={pending}
-        className="rounded border px-3 py-1 disabled:opacity-50"
+        className={`btn w-full ${isRegistered ? "btn-secondary" : "btn-primary"}`}
       >
-        {isRegistered ? "Cancel registration" : "Register"}
+        {pending ? (isRegistered ? "Cancelling…" : "Registering…") : label}
       </button>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-red-600">
+        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
           {error}
         </p>
       )}
