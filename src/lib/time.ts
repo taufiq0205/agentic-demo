@@ -2,6 +2,7 @@
 const KL_OFFSET_MS = 8 * 60 * 60 * 1000;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function parseIso(iso: string): number {
   const ms = Date.parse(iso);
@@ -25,13 +26,24 @@ export function utcToKlInput(iso: string): string {
   return new Date(parseIso(iso) + KL_OFFSET_MS).toISOString().slice(0, 16);
 }
 
-/** ISO UTC string to `DD Mon YYYY, HH24:MI` in Kuala Lumpur time. */
-export function formatKl(iso: string): string {
+/** Calendar pieces of an ISO UTC time in Kuala Lumpur time, for date tiles and labels. */
+export function klParts(iso: string) {
   const kl = new Date(parseIso(iso) + KL_OFFSET_MS);
-  const dd = String(kl.getUTCDate()).padStart(2, "0");
   const hh = String(kl.getUTCHours()).padStart(2, "0");
   const mi = String(kl.getUTCMinutes()).padStart(2, "0");
-  return `${dd} ${MONTHS[kl.getUTCMonth()]} ${kl.getUTCFullYear()}, ${hh}:${mi}`;
+  return {
+    weekday: WEEKDAYS[kl.getUTCDay()],
+    day: kl.getUTCDate(),
+    month: MONTHS[kl.getUTCMonth()],
+    year: kl.getUTCFullYear(),
+    time: `${hh}:${mi}`,
+  };
+}
+
+/** ISO UTC string to `DD Mon YYYY, HH24:MI` in Kuala Lumpur time. */
+export function formatKl(iso: string): string {
+  const { day, month, year, time } = klParts(iso);
+  return `${String(day).padStart(2, "0")} ${month} ${year}, ${time}`;
 }
 
 /** "Xd Xh Xm" until the start, or "Started" from the start time on. Display only. */
@@ -44,4 +56,9 @@ export function formatCountdown(startsAtIso: string, nowMs: number = Date.now())
   const hours = Math.floor((totalMinutes % 1440) / 60);
   const minutes = totalMinutes % 60;
   return `${days}d ${hours}h ${minutes}m`;
+}
+
+/** True from the start time on. Kept here so pages avoid calling Date.now during render. */
+export function hasStarted(startsAtIso: string, nowMs: number = Date.now()): boolean {
+  return parseIso(startsAtIso) <= nowMs;
 }

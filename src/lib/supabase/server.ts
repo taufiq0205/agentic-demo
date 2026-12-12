@@ -1,9 +1,12 @@
 import { createServerClient as createSsrServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "@/lib/database.types";
 
 export async function createServerClient() {
   const cookieStore = await cookies();
+  // Callers read the clock (Date.now, supabase-js token checks) after this, so keep them out of prerenders.
+  await io();
 
   return createSsrServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
