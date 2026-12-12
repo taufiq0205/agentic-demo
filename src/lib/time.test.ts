@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCountdown, formatKl, hasStarted, klToUtc, utcToKlInput } from "./time";
+import { formatCountdown, formatKl, hasStarted, klParts, klToUtc, utcToKlInput } from "./time";
 
 describe("klToUtc", () => {
   it("subtracts eight hours", () => {
@@ -47,6 +47,22 @@ describe("formatKl", () => {
 
   it("rejects an invalid time", () => {
     expect(() => formatKl("not a time")).toThrow(RangeError);
+  });
+});
+
+describe("klParts", () => {
+  it("splits a time into Kuala Lumpur calendar pieces", () => {
+    expect(klParts("2026-12-15T11:30:00Z")).toEqual({
+      weekday: "Tue",
+      day: 15,
+      month: "Dec",
+      year: 2026,
+      time: "19:30",
+    });
+  });
+
+  it("uses the Kuala Lumpur day when UTC is still on the previous day", () => {
+    expect(klParts("2026-12-31T16:05:00Z")).toMatchObject({ weekday: "Fri", day: 1, month: "Jan", year: 2027 });
   });
 });
 
