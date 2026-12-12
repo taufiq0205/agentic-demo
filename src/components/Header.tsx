@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { createServerClient } from "@/lib/supabase/server";
+import Icon from "@/components/Icon";
+import NavLinks from "@/components/NavLinks";
 import NotificationBell from "@/components/NotificationBell";
 
 export default async function Header() {
@@ -19,18 +21,17 @@ export default async function Header() {
   }
 
   return (
-    <header className="border-b">
-      <nav className="mx-auto flex max-w-5xl items-center gap-4 p-4">
-        <Link href="/" className="font-semibold">
-          Student Events
+    <header className="sticky top-0 z-30 border-b bg-surface/80 backdrop-blur">
+      <nav className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4">
+        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2 font-semibold tracking-tight">
+          <span className="grid size-7 place-items-center rounded-lg bg-primary text-white">
+            <Icon name="calendar" />
+          </span>
+          <span className={user ? "sr-only sm:not-sr-only" : undefined}>Student Events</span>
         </Link>
         {user && (
           <>
-            <Link href="/events">Events</Link>
-            <Link href="/my-events">My events</Link>
-            {(organiserStatus === "approved" || organiserStatus === "revoked") && (
-              <Link href="/organiser">Organiser</Link>
-            )}
+            <NavLinks showOrganiser={organiserStatus === "approved" || organiserStatus === "revoked"} />
             <div className="ml-auto">
               <NotificationBell />
             </div>
