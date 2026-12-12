@@ -55,7 +55,7 @@ Work one phase at a time. Each phase has an exit command in the design document 
 | B | Database: migrations, seed, pgTAP tests | Done | `npx supabase start && npm run db:test` |
 | C | Shared code: types, proxy, time, CSV, errors | Done | `npm run db:types`, then `npm run typecheck && npm test` |
 | D | Pages and components | Done | `npm run build`, plus the manual checklist in the design document |
-| E | Integration test (last-seat concurrency) | Pending | `npm run test:integration`, 20 runs in a row |
+| E | Integration test (last-seat concurrency) | Done | `npm run test:integration`, 20 runs in a row |
 
 Rules:
 
