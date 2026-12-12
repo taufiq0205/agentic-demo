@@ -1,26 +1,134 @@
 @import "tailwindcss";
 
+/* Geist-style tokens: grays for text, borders, and fills; one indigo accent used sparingly. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #fafafa;
+  --surface: #ffffff;
+  --foreground: #18181b;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --subtle: #f4f4f5;
+  --accent: #4f46e5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #09090b;
+    --surface: #18181b;
+    --foreground: #fafafa;
+    --muted: #a1a1aa;
+    --border: #27272a;
+    --subtle: #27272a;
+    --accent: #a5b4fc;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  /* White text on these passes WCAG AA in both themes. */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Shared component classes. Utilities still override them. */
+@layer components {
+  .card {
+    @apply rounded-2xl border bg-surface shadow-xs;
+  }
+
+  /* 44px tall on phones (Apple HIG), 40px from sm up; both clear WCAG 2.5.8's 24px minimum. */
+  .btn {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-50 sm:h-10;
+  }
+  .btn-primary {
+    @apply bg-primary text-white shadow-xs hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply border bg-surface text-foreground shadow-xs hover:bg-subtle;
+  }
+  .btn-danger {
+    @apply bg-rose-600 text-white shadow-xs hover:bg-rose-700;
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-subtle hover:text-foreground;
+  }
+  .btn-sm {
+    @apply h-9 px-3 sm:h-8;
+  }
+
+  /* 16px text on phones stops iOS Safari zooming into the field. */
+  .input {
+    @apply block w-full rounded-lg border bg-surface px-3 py-2 text-base shadow-xs transition-[color,border-color,box-shadow] placeholder:text-muted focus:border-primary focus:ring-4 focus:ring-primary/15 focus:outline-none sm:text-sm;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium;
+  }
+  .hint {
+    @apply mt-1.5 text-xs text-muted;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset;
+  }
+  .badge-neutral {
+    @apply bg-subtle text-muted ring-border;
+  }
+  .badge-accent {
+    @apply bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-400/30;
+  }
+  .badge-success {
+    @apply bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-400/30;
+  }
+  .badge-warning {
+    @apply bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/30;
+  }
+  .badge-danger {
+    @apply bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-400 dark:ring-rose-400/30;
+  }
+
+  .alert {
+    @apply flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm;
+  }
+  .alert-danger {
+    @apply border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300;
+  }
+  .alert-warning {
+    @apply border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200;
+  }
+  .alert-success {
+    @apply border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300;
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-subtle;
+  }
 }
