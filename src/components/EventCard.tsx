@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { availability, seatsLabel, type Availability, type EventRow } from "@/lib/events";
+import { availability, isUpcoming, seatsLabel, type Availability, type EventRow } from "@/lib/events";
 import { klParts } from "@/lib/time";
 import Icon from "@/components/Icon";
 import RegisterButton from "@/components/RegisterButton";
@@ -65,7 +65,7 @@ export function RegisteredBadge() {
 
 /** The one action a student has on an event, if any. */
 export function EventActions({ event, state }: { event: EventRow; state: Availability }) {
-  if (state === "cancelled" || state === "started") return null;
+  if (!isUpcoming(state)) return null;
   if (event.is_registered) return <RegisterButton eventId={event.id} isRegistered />;
   if (state === "full") return <NotifyMeButton eventId={event.id} isRequested={event.is_requested} />;
   return <RegisterButton eventId={event.id} isRegistered={false} />;
@@ -98,17 +98,17 @@ export default function EventCard({ event }: { event: EventRow }) {
           </p>
         </div>
       </div>
-      {(state === "cancelled" || state === "started" || event.is_registered) && (
+      {(!isUpcoming(state) || event.is_registered) && (
         <div className="flex flex-wrap gap-1.5">
           <StateBadge state={state} />
           {event.is_registered && <RegisteredBadge />}
         </div>
       )}
-      {state === "cancelled" ? (
-        event.cancelled_reason && <p className="text-sm text-muted">Reason: {event.cancelled_reason}</p>
-      ) : (
-        <SeatMeter registered={event.registered_count} capacity={event.capacity} />
+      {state === "cancelled" && event.cancelled_reason && (
+        <p className="text-sm text-muted">Reason: {event.cancelled_reason}</p>
       )}
+      {/* Seats left mean nothing once registration has closed. */}
+      {isUpcoming(state) && <SeatMeter registered={event.registered_count} capacity={event.capacity} />}
       <div className="relative z-10 mt-auto empty:hidden">
         <EventActions event={event} state={state} />
       </div>

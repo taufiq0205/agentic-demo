@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { availability, seatsLabel } from "./events";
+import { availability, isUpcoming, seatsLabel } from "./events";
 
 describe("availability", () => {
   const startsAt = "2026-12-15T11:30:00.000Z";
@@ -20,6 +20,15 @@ describe("availability", () => {
 
   it("is cancelled before any other state", () => {
     expect(availability({ ...event, status: "cancelled", seats_left: 0 }, startMs + 1)).toBe("cancelled");
+  });
+});
+
+describe("isUpcoming", () => {
+  it("covers open and full events only", () => {
+    expect(isUpcoming("open")).toBe(true);
+    expect(isUpcoming("full")).toBe(true);
+    expect(isUpcoming("started")).toBe(false);
+    expect(isUpcoming("cancelled")).toBe(false);
   });
 });
 

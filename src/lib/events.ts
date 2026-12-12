@@ -32,6 +32,11 @@ export function availability(
   return event.seats_left <= 0 ? "full" : "open";
 }
 
+/** The design's "Upcoming" state: active and not started, whether or not seats are left. */
+export function isUpcoming(state: Availability): boolean {
+  return state === "open" || state === "full";
+}
+
 export function seatsLabel(seatsLeft: number): string {
   return `${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} left`;
 }
