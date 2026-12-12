@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(14);
 
 -- Auth runs the hook as supabase_auth_admin. This test cannot switch to that role:
 -- only a superuser can grant membership in it, and postgres is not one. The hook
@@ -10,6 +10,11 @@ select is(public.hook_restrict_email_domain('{"user": {"email": "a@student.com"}
   '{}'::jsonb, 'a student.com address is allowed');
 select is(public.hook_restrict_email_domain('{"user": {"email": " A@Student.com "}}'::jsonb),
   '{}'::jsonb, 'case and surrounding spaces are ignored');
+select is(public.hook_restrict_email_domain('{"user": {"email": " MTaufiq456@Gmail.com "}}'::jsonb),
+  '{}'::jsonb, 'the project owner address is allowed');
+select is(public.hook_restrict_email_domain('{"user": {"email": "someone@gmail.com"}}'::jsonb),
+  '{"error": {"http_code": 400, "message": "Use your student.com email"}}'::jsonb,
+  'another gmail.com address is rejected');
 
 select is(public.hook_restrict_email_domain('{"user": {"email": "a@student.com.evil.io"}}'::jsonb),
   '{"error": {"http_code": 400, "message": "Use your student.com email"}}'::jsonb,

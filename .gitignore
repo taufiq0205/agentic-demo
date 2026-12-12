@@ -31,3 +31,4 @@ supabase/.temp/
 
 # Local agent tooling (installed skills and plugins)
 .kiro/
+.vercel
