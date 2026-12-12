@@ -2,6 +2,8 @@
 
 /* Geist-style tokens: grays for text, borders, and fills; one indigo accent used sparingly. */
 :root {
+  /* Native controls (date picker, scrollbars, resize handles) follow the theme too. */
+  color-scheme: light dark;
   --background: #fafafa;
   --surface: #ffffff;
   --foreground: #18181b;

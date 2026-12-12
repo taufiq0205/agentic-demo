@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/errors";
+import Icon from "@/components/Icon";
 
 export default function CancelEventDialog({
   eventId,
@@ -15,6 +16,8 @@ export default function CancelEventDialog({
   registeredCount: number;
 }) {
   const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const id = useId();
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [reason, setReason] = useState("");
   const [typedTitle, setTypedTitle] = useState("");
@@ -23,6 +26,14 @@ export default function CancelEventDialog({
 
   const reasonOk = reason.trim().length >= 1 && reason.trim().length <= 500;
   const titleOk = typedTitle.trim().toLowerCase() === title.trim().toLowerCase();
+
+  // Layout effect, so the dialog never paints empty between closing and unmounting its content.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (step !== 0 && !dialog.open) dialog.showModal();
+    if (step === 0 && dialog.open) dialog.close();
+  }, [step]);
 
   function close() {
     setStep(0);
@@ -47,58 +58,93 @@ export default function CancelEventDialog({
     router.refresh();
   }
 
-  if (step === 0) {
-    return (
-      <button onClick={() => setStep(1)} className="rounded border border-red-600 px-3 py-1 text-red-600">
+  const footer = "flex justify-end gap-2 border-t bg-background px-5 py-4 sm:px-6";
+  return (
+    <>
+      <button
+        onClick={() => setStep(1)}
+        className="btn btn-secondary border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/10"
+      >
         Cancel event
       </button>
-    );
-  }
-
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Cancel event" className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md space-y-3 rounded bg-background p-4">
-        {step === 1 ? (
+      {/* onClose also runs on Escape, so every way out resets the steps. */}
+      <dialog
+        ref={dialogRef}
+        onClose={close}
+        aria-label="Cancel event"
+        className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border bg-surface p-0 text-foreground shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+      >
+        {step === 1 && (
           <>
-            <h2 className="text-lg font-semibold">Cancel this event?</h2>
-            <p>The event stays visible as cancelled. This cannot be undone.</p>
-            <div className="flex gap-2">
-              <button onClick={() => setStep(2)} className="rounded bg-red-600 px-3 py-1 text-white">
-                Continue
-              </button>
-              <button onClick={close} className="rounded border px-3 py-1">
-                Keep event
-              </button>
+            <div className="space-y-2 p-5 sm:p-6">
+              <h2 className="text-lg font-semibold">Cancel this event?</h2>
+              <p className="text-sm text-muted">The event stays visible as cancelled. This cannot be undone.</p>
             </div>
-          </>
-        ) : (
-          <>
-            <h2 className="text-lg font-semibold">Confirm cancellation</h2>
-            <p>{registeredCount} registered students will be notified</p>
-            <label className="block">
-              <span className="text-sm">Reason (up to 500 characters)</span>
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} className="mt-1 w-full rounded border p-2" />
-            </label>
-            <label className="block">
-              <span className="text-sm">Type the event title to confirm: {title}</span>
-              <input value={typedTitle} onChange={(e) => setTypedTitle(e.target.value)} className="mt-1 w-full rounded border p-2" />
-            </label>
-            {error && (
-              <p role="alert" className="text-red-600">
-                {error}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <button onClick={confirm} disabled={!reasonOk || !titleOk || pending} className="rounded bg-red-600 px-3 py-1 text-white disabled:opacity-50">
-                Cancel event
-              </button>
-              <button onClick={close} className="rounded border px-3 py-1">
+            <div className={footer}>
+              <button onClick={close} autoFocus className="btn btn-secondary">
                 Keep event
+              </button>
+              <button onClick={() => setStep(2)} className="btn btn-danger">
+                Continue
               </button>
             </div>
           </>
         )}
-      </div>
-    </div>
+        {step === 2 && (
+          <>
+            <div className="space-y-4 p-5 sm:p-6">
+              <h2 className="text-lg font-semibold">Confirm cancellation</h2>
+              <p className="alert alert-warning">
+                <Icon name="alert" className="mt-0.5 size-4" />
+                {registeredCount} registered students will be notified
+              </p>
+              <div>
+                <label htmlFor={`${id}-reason`} className="label">
+                  Reason
+                </label>
+                <textarea
+                  id={`${id}-reason`}
+                  aria-describedby={`${id}-reason-hint`}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  autoFocus
+                  className="input"
+                />
+                <p id={`${id}-reason-hint`} className="hint text-right tabular-nums">
+                  {reason.length}/500
+                </p>
+              </div>
+              <div>
+                <label htmlFor={`${id}-title`} className="label font-normal wrap-break-word">
+                  Type the event title to confirm: <span className="font-medium">{title}</span>
+                </label>
+                <input
+                  id={`${id}-title`}
+                  value={typedTitle}
+                  onChange={(e) => setTypedTitle(e.target.value)}
+                  className="input"
+                />
+              </div>
+              {error && (
+                <p role="alert" className="alert alert-danger">
+                  <Icon name="alert" className="mt-0.5 size-4" />
+                  {error}
+                </p>
+              )}
+            </div>
+            <div className={footer}>
+              <button onClick={close} className="btn btn-secondary">
+                Keep event
+              </button>
+              <button onClick={confirm} disabled={!reasonOk || !titleOk || pending} className="btn btn-danger">
+                {pending ? "Cancelling…" : "Cancel event"}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </>
   );
 }

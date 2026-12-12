@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBrowserClient } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/errors";
 import { klToUtc, utcToKlInput } from "@/lib/time";
+import Icon from "@/components/Icon";
 
 type Existing = {
   id: string;
@@ -16,8 +17,33 @@ type Existing = {
   registered_count: number;
 };
 
+/** Placeholder shaped like the form, for Suspense fallbacks. */
+export function EventFormSkeleton() {
+  return (
+    <div className="space-y-5">
+      <span className="sr-only">Loading…</span>
+      {["h-10", "h-28", "h-10"].map((height, i) => (
+        <div key={i} className="space-y-2">
+          <div className="skeleton h-4 w-24" />
+          <div className={`skeleton rounded-lg ${height}`} />
+        </div>
+      ))}
+      <div className="grid gap-5 sm:grid-cols-2">
+        {[0, 1].map((i) => (
+          <div key={i} className="space-y-2">
+            <div className="skeleton h-4 w-24" />
+            <div className="skeleton h-10 rounded-lg" />
+          </div>
+        ))}
+      </div>
+      <div className="skeleton h-11 rounded-lg sm:h-10 sm:w-32" />
+    </div>
+  );
+}
+
 export default function EventForm({ event }: { event?: Existing }) {
   const router = useRouter();
+  const id = useId();
   const [title, setTitle] = useState(event?.title ?? "");
   const [description, setDescription] = useState(event?.description ?? "");
   const [location, setLocation] = useState(event?.location ?? "");
@@ -27,7 +53,6 @@ export default function EventForm({ event }: { event?: Existing }) {
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
 
-  // Returns an error message, or null and the UTC start time.
   function validate(): { error: string } | { startsAt: string; capacity: number } {
     if (!title.trim() || !location.trim()) return { error: "Title and location are required" };
     if (title.length > 120) return { error: "Title can be at most 120 characters" };
@@ -106,40 +131,115 @@ export default function EventForm({ event }: { event?: Existing }) {
     router.push(`/organiser/events/${data.id}`);
   }
 
-  const input = "mt-1 w-full rounded border p-2";
+  const counter = "hint text-right tabular-nums";
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <label className="block">
-        <span className="text-sm">Title</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required className={input} />
-      </label>
-      <label className="block">
-        <span className="text-sm">Description</span>
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} rows={4} className={input} />
-      </label>
-      <label className="block">
-        <span className="text-sm">Location</span>
-        <input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} required className={input} />
-      </label>
-      <label className="block">
-        <span className="text-sm">Start (Asia/Kuala_Lumpur)</span>
-        <input type="datetime-local" value={startsLocal} onChange={(e) => setStartsLocal(e.target.value)} required className={input} />
-      </label>
-      <label className="block">
-        <span className="text-sm">
-          Capacity{event && ` (${event.registered_count} registered)`}
-        </span>
-        <input type="number" min={1} step={1} value={capacity} onChange={(e) => setCapacity(e.target.value)} required className={input} />
-      </label>
-      <button disabled={pending} className="rounded bg-foreground px-4 py-2 text-background disabled:opacity-50">
-        {event ? "Save changes" : "Create event"}
+    <form onSubmit={onSubmit} className="space-y-5">
+      <div>
+        <label htmlFor={`${id}-title`} className="label">
+          Title
+        </label>
+        <input
+          id={`${id}-title`}
+          aria-describedby={`${id}-title-hint`}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={120}
+          required
+          className="input"
+        />
+        <p id={`${id}-title-hint`} className={counter}>
+          {title.length}/120
+        </p>
+      </div>
+      <div>
+        <label htmlFor={`${id}-description`} className="label">
+          Description
+        </label>
+        <textarea
+          id={`${id}-description`}
+          aria-describedby={`${id}-description-hint`}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={2000}
+          rows={4}
+          className="input min-h-28"
+        />
+        <p id={`${id}-description-hint`} className={counter}>
+          {description.length}/2000
+        </p>
+      </div>
+      <div>
+        <label htmlFor={`${id}-location`} className="label">
+          Location
+        </label>
+        <input
+          id={`${id}-location`}
+          aria-describedby={`${id}-location-hint`}
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          maxLength={200}
+          required
+          className="input"
+        />
+        <p id={`${id}-location-hint`} className={counter}>
+          {location.length}/200
+        </p>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`${id}-start`} className="label">
+            Start
+          </label>
+          <input
+            id={`${id}-start`}
+            aria-describedby={`${id}-start-hint`}
+            type="datetime-local"
+            value={startsLocal}
+            onChange={(e) => setStartsLocal(e.target.value)}
+            required
+            className="input"
+          />
+          <p id={`${id}-start-hint`} className="hint">
+            Asia/Kuala_Lumpur
+          </p>
+        </div>
+        <div>
+          <label htmlFor={`${id}-capacity`} className="label">
+            Capacity
+          </label>
+          <input
+            id={`${id}-capacity`}
+            aria-describedby={event ? `${id}-capacity-hint` : undefined}
+            type="number"
+            min={1}
+            step={1}
+            value={capacity}
+            onChange={(e) => setCapacity(e.target.value)}
+            required
+            className="input"
+          />
+          {event && (
+            <p id={`${id}-capacity-hint`} className="hint">
+              {event.registered_count} registered. Capacity cannot go below this.
+            </p>
+          )}
+        </div>
+      </div>
+      <button disabled={pending} className="btn btn-primary w-full sm:w-auto">
+        {event ? (pending ? "Saving…" : "Save changes") : pending ? "Creating…" : "Create event"}
       </button>
       {error && (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="alert alert-danger">
+          <Icon name="alert" className="mt-0.5 size-4" />
           {error}
         </p>
       )}
-      {saved && <p role="status">Saved</p>}
+      {saved && (
+        <p role="status" className="alert alert-success">
+          <Icon name="check" className="mt-0.5 size-4" />
+          Saved
+        </p>
+      )}
     </form>
   );
 }
